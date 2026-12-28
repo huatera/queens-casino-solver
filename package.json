@@ -1,0 +1,18 @@
+{
+  "name": "queens-casino-solver",
+  "version": "1.0.0",
+  "description": "Queens Casino 1.4.0 solver and seeded offline benchmarks for the original game",
+  "license": "MIT",
+  "private": true,
+  "type": "commonjs",
+  "engines": { "node": ">=22.4" },
+  "scripts": {
+    "extract": "node src/build_judge.js",
+    "list": "node src/cli.js --list",
+    "play": "node src/cli.js",
+    "live": "node src/live.js",
+    "results": "node results/verify.js",
+    "pairs": "node src/pairs.js",
+    "test": "node --test test/solver.test.js"
+  }
+}
