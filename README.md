@@ -6,7 +6,9 @@
 
 ## 先查战绩
 
-**直接打开 [一代离线战绩页](docs/queens-casino.html)**。在 GitHub 文件页点右上角的 **Download raw file**，保存后双击 HTML 即可离线查询，无需安装游戏或 Node.js。输入 `4-4` 或「复燃」能对照三个种子的结果；选择「有扩展超限」可找出未判定的对局。旧版实机数据另列。
+**[下载一代离线战绩页](https://github.com/huatera/queens-casino-solver/releases/download/v1.0.0/queens-casino.html)**，双击保存的 HTML 即可查询，无需安装游戏或 Node.js。已下载源码的读者也可以直接打开 [docs/queens-casino.html](docs/queens-casino.html)。
+
+输入 `4-4` 或「复燃」能对照三个种子的结果。选择「有扩展超限」可找出未判定的对局。旧版实机数据另列。
 
 命令行查询使用 Node.js 22.4 或更高版本，无需安装 npm 依赖。以下命令在仓库根目录运行，只读取公开数据，无需游戏文件。
 
