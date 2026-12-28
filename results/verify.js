@@ -4,6 +4,8 @@ const games = require('./seeded.json');
 const pairs = require('./paired-9-5.json');
 const live = require('./live-history.json');
 
+if (require.main === module) require('./report')();
+
 const stages = Object.groupBy(games,g=>g.stage);
 assert.equal(Object.keys(stages).length,52);
 for (const rows of Object.values(stages)) {

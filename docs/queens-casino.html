@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>女王游戏一代 · 离线战绩</title>
+<style>
+  :root {--ink:#182c2a;--muted:#596962;--paper:#f6f5ef;--line:#dedfd8;--accent:#146559;--deep:#123d37;--soft:#e5f1e9;--gold:#fed799}
+  * {box-sizing:border-box} [hidden] {display:none!important}
+  body {margin:0 auto;padding:0 30px 24px;max-width:1160px;background:var(--paper);color:var(--ink);font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+  h1,h2,h3,p {margin:0} button,input,select {color:inherit;font:inherit} button,select {cursor:pointer}
+  :focus-visible {outline:3px solid var(--accent);outline-offset:2px}
+  .brand,header,.totals,.filters,.top,.game h3,.gear,.metrics,footer {display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+  .brand,footer {justify-content:space-between;color:var(--muted);font-size:13px;padding:20px 0}
+  .brand b {color:var(--accent);font:700 17px Georgia,serif;letter-spacing:2px}
+  header {border-radius:18px;padding:30px 36px;justify-content:space-between;gap:25px;background:var(--deep);color:#fff}
+  .title {display:flex;align-items:center;gap:24px} .title svg {color:var(--gold);width:70px}
+  h1 {font:700 clamp(26px,3vw,34px)/1.3 "Songti SC",SimSun,serif;letter-spacing:2px}
+  header p {color:#ffffffce;margin-top:6px;font-size:14px}
+  .totals {flex-wrap:nowrap;gap:0} .totals div {padding:0 24px;border-left:1px solid #ffffff38;font-size:13px}
+  .totals div:first-child {padding-left:0;border:0} .totals div:last-child {padding-right:0}
+  .totals strong {display:block;color:var(--gold);font:normal 31px/1.35 Georgia,serif;margin-bottom:3px}
+  .filters {margin:22px 0 16px} input,select,.filters button {border:1px solid #c7cdc7;border-radius:9px;padding:10px 14px;background:white;min-height:46px}
+  input {flex:1;min-width:0;font-size:16px} select {max-width:100%} .filters button {background:none}
+  .filters button:hover {background:var(--soft)} #count {font-size:14px;color:var(--muted);margin-left:auto;width:94px;text-align:right}
+  main {display:grid;grid-template-columns:minmax(318px,36%) 1fr;align-items:start;gap:20px}
+  #list,article {border-radius:15px;background:#fff;border:1px solid var(--line);min-width:0}
+  #list {overflow:auto;max-height:clamp(390px,58vh,670px);scrollbar-width:thin}
+  #list button {background:none;display:grid;grid-template-columns:76px 1fr auto;align-items:center;text-align:left;width:100%;gap:8px;min-height:54px;padding:10px 16px;border:0;border-bottom:1px solid var(--line)}
+  #list button:last-child {border:0} #list button:focus-visible {outline-offset:-3px}
+  #list button:hover {background:var(--paper)} #list button[aria-pressed=true] {background:var(--soft);box-shadow:inset 4px 0 var(--accent);font-weight:700}
+  .code {font:600 14px Consolas,monospace;color:var(--accent)} small {font-size:13px;color:var(--muted)}
+  article {padding:0 26px 20px} .top {padding:20px 0 16px;justify-content:space-between}
+  h2 {font-size:23px;line-height:1.4} h2 span {margin-right:12px;color:var(--accent)}
+  .tag {background:var(--soft);color:var(--accent);padding:4px 10px;border-radius:7px;font-weight:600;font-size:14px}
+  .game {padding:15px 0;border-top:1px solid var(--line)} .game h3 {font-size:16px;gap:12px}
+  .game h3 small {font-weight:400;font-size:14px}
+  .outcome {border-radius:5px;padding:2px 9px;font-size:14px;background:#fff1d5;color:#855206}
+  .win {background:#def3e7;color:#076043} .lose {background:#fce7e2;color:#963735}
+  .metrics {gap:4px 20px;color:var(--muted);margin-top:8px;font-size:13px}
+  .metrics b {color:var(--ink);font-weight:600} .note {font-size:14px;color:var(--muted);line-height:1.8}
+  .note:not(:last-child) {padding-bottom:15px} .note:last-child {padding:14px 16px;background:var(--paper);border-radius:9px}
+  footer {font-size:13px;align-items:start} footer p {max-width:850px}
+  #empty {padding:26px;text-align:center;color:var(--muted)}
+  @media (max-width:960px) {
+    header {padding:22px 24px} .title svg {display:none} .totals div {padding:0 14px} .totals strong {font-size:26px}
+    #list button {grid-template-columns:65px 1fr auto;padding:10px 12px} article {padding:0 18px 16px}
+  }
+  @media (max-width:760px) {
+    body {padding:0 12px 16px} .brand {padding:13px 0;font-size:12px} .brand b {font-size:14px;letter-spacing:1px}
+    header {padding:18px;gap:14px} .totals {width:100%;justify-content:space-between} .totals div {padding:0 10px;font-size:12px}
+    .totals strong {font-size:23px} .filters {margin:14px 0 10px;gap:7px} input {flex-basis:100%}
+    select,.filters button {padding:8px} #count {width:auto;font-size:13px} main {grid-template-columns:1fr;gap:12px}
+    #list {max-height:165px} .top {padding:14px 0} h2 {font-size:20px} .metrics {column-gap:12px}
+    .game h3 {gap:8px} .title p {font-size:13px} .game {padding:12px 0}
+  }
+</style>
+<body>
+<div class="brand"><b>QUEENS CASINO</b><span>PC 1.4.0　/　2026.12.29</span></div>
+<header>
+  <div class="title">
+    <svg viewBox="0 0 86 88" aria-hidden="true" fill="var(--deep)" stroke="currentColor" stroke-width="2">
+      <rect x="13" y="12" width="46" height="63" rx="5" transform="rotate(-22 36 44)"/>
+      <rect x="21" y="10" width="46" height="63" rx="5"/>
+      <g transform="rotate(16 52 48)">
+        <rect x="28" y="15" width="46" height="63" rx="5"/>
+        <path d="M38 41l7 5 6-11 6 11 7-5-4 15H42zM43 61h16" fill="currentColor"/>
+        <path d="M36 21l3 5-3 5-3-5zM66 62l3 5-3 5-3-5z" fill="currentColor" stroke="none"/>
+      </g>
+    </svg>
+    <div><h1>一代 · 离线战绩</h1><p id="caption"></p></div>
+  </div>
+  <div class="totals" id="totals" aria-label="全部关卡汇总"></div>
+</header>
+<noscript>请在浏览器中启用 JavaScript 查看逐关记录。</noscript>
+<section class="filters" aria-label="筛选关卡">
+  <input id="query" type="search" autocomplete="off" aria-label="查询关卡" placeholder="输入关卡编号或中文名">
+  <select id="filter" aria-label="按结果筛选"><option value="all">全部关卡</option></select>
+  <button id="reset" type="button">重置</button>
+  <span id="count" role="status"></span>
+</section>
+<p id="empty" hidden>没有符合条件的关卡。请换个关键词或重置筛选。</p>
+<main id="board">
+  <nav id="list" aria-label="关卡列表"></nav>
+  <article id="detail" aria-live="polite" aria-label="逐局战绩"></article>
+</main>
+<footer><p>每关固定测试种子 1、2、3。扩展超限计入总局数，单列为未判定。筹码局固定跟注，第八章离线暂停倒计时。CPU 时间为求解进程各线程累计值。</p><span>HUATERA　/　MIT</span></footer>
+<script type="application/json" id="records">[
+{"stage":"1-1","name":"出牌规则","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"WIN","turn":3,"hp":110,"actions":18,"expanded":770,"ms":110,"cpuMs":173},{"seed":2,"result":"WIN","turn":3,"hp":110,"actions":18,"expanded":1001,"ms":102,"cpuMs":125},{"seed":3,"result":"WIN","turn":3,"hp":110,"actions":18,"expanded":934,"ms":85,"cpuMs":110}]},
+{"stage":"1-2","name":"伤害","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"WIN","turn":4,"hp":110,"actions":24,"expanded":933,"ms":71,"cpuMs":78},{"seed":2,"result":"WIN","turn":4,"hp":110,"actions":24,"expanded":1787,"ms":138,"cpuMs":155},{"seed":3,"result":"WIN","turn":4,"hp":108,"actions":25,"expanded":1483,"ms":108,"cpuMs":125}]},
+{"stage":"2-1","name":"萌芽","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"WIN","turn":5,"hp":93,"actions":41,"expanded":3154,"ms":242,"cpuMs":297},{"seed":2,"result":"WIN","turn":5,"hp":99,"actions":39,"expanded":3773,"ms":289,"cpuMs":375},{"seed":3,"result":"WIN","turn":4,"hp":88,"actions":38,"expanded":4390,"ms":347,"cpuMs":423}]},
+{"stage":"2-2","name":"双叶","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"WIN","turn":4,"hp":95,"actions":31,"expanded":2912,"ms":237,"cpuMs":281},{"seed":2,"result":"WIN","turn":4,"hp":99,"actions":29,"expanded":2953,"ms":237,"cpuMs":265},{"seed":3,"result":"WIN","turn":4,"hp":110,"actions":31,"expanded":2659,"ms":218,"cpuMs":234}]},
+{"stage":"2-3","name":"生育","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"WIN","turn":3,"hp":110,"actions":20,"expanded":2402,"ms":242,"cpuMs":298},{"seed":2,"result":"WIN","turn":3,"hp":110,"actions":23,"expanded":2754,"ms":265,"cpuMs":281},{"seed":3,"result":"WIN","turn":6,"hp":76,"actions":49,"expanded":4839,"ms":401,"cpuMs":453}]},
+{"stage":"2-4","name":"新绿","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"WIN","turn":4,"hp":110,"actions":35,"expanded":3453,"ms":340,"cpuMs":391},{"seed":2,"result":"WIN","turn":4,"hp":110,"actions":39,"expanded":4885,"ms":491,"cpuMs":500},{"seed":3,"result":"WIN","turn":4,"hp":110,"actions":40,"expanded":2955,"ms":241,"cpuMs":265}]},
+{"stage":"2-5","name":"开花","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"LOSE","turn":11,"hp":-10,"actions":92,"expanded":6750,"ms":473,"cpuMs":500},{"seed":2,"result":"LOSE","turn":12,"hp":-4,"actions":115,"expanded":9772,"ms":663,"cpuMs":704},{"seed":3,"result":"LOSE","turn":11,"hp":-8,"actions":104,"expanded":10816,"ms":733,"cpuMs":765}]},
+{"stage":"3-1","name":"点阵","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"WIN","turn":2,"hp":110,"actions":47,"expanded":2819,"ms":250,"cpuMs":297},{"seed":2,"result":"WIN","turn":3,"hp":110,"actions":48,"expanded":3849,"ms":388,"cpuMs":375},{"seed":3,"result":"WIN","turn":2,"hp":103,"actions":46,"expanded":4530,"ms":475,"cpuMs":485}]},
+{"stage":"3-2","name":"线阵","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"WIN","turn":5,"hp":87,"actions":58,"expanded":2538,"ms":176,"cpuMs":172},{"seed":2,"result":"WIN","turn":5,"hp":91,"actions":52,"expanded":2074,"ms":141,"cpuMs":233},{"seed":3,"result":"WIN","turn":4,"hp":103,"actions":56,"expanded":3374,"ms":290,"cpuMs":375}]},
+{"stage":"3-3","name":"三角","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"WIN","turn":2,"hp":110,"actions":14,"expanded":372,"ms":24,"cpuMs":31},{"seed":2,"result":"WIN","turn":3,"hp":79,"actions":57,"expanded":2781,"ms":207,"cpuMs":204},{"seed":3,"result":"WIN","turn":3,"hp":110,"actions":66,"expanded":3186,"ms":248,"cpuMs":312}]},
+{"stage":"3-4","name":"方阵","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"WIN","turn":3,"hp":95,"actions":44,"expanded":2809,"ms":204,"cpuMs":204},{"seed":2,"result":"WIN","turn":4,"hp":75,"actions":49,"expanded":3163,"ms":238,"cpuMs":250},{"seed":3,"result":"WIN","turn":2,"hp":110,"actions":36,"expanded":4156,"ms":360,"cpuMs":359}]},
+{"stage":"3-5","name":"五角","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"WIN","turn":5,"hp":24,"actions":74,"expanded":3646,"ms":248,"cpuMs":266},{"seed":2,"result":"WIN","turn":5,"hp":63,"actions":58,"expanded":2800,"ms":189,"cpuMs":187},{"seed":3,"result":"WIN","turn":4,"hp":83,"actions":86,"expanded":6249,"ms":534,"cpuMs":532}]},
+{"stage":"4-1","name":"初阵","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"WIN","turn":5,"hp":94,"actions":37,"expanded":4480,"ms":723,"cpuMs":905},{"seed":2,"result":"WIN","turn":5,"hp":94,"actions":34,"expanded":2295,"ms":293,"cpuMs":297},{"seed":3,"result":"WIN","turn":5,"hp":94,"actions":33,"expanded":2418,"ms":314,"cpuMs":344}]},
+{"stage":"4-2","name":"连战","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"WIN","turn":6,"hp":78,"actions":36,"expanded":4062,"ms":681,"cpuMs":687},{"seed":2,"result":"WIN","turn":5,"hp":94,"actions":34,"expanded":3068,"ms":527,"cpuMs":610},{"seed":3,"result":"WIN","turn":5,"hp":94,"actions":38,"expanded":2962,"ms":418,"cpuMs":422}]},
+{"stage":"4-3","name":"困鼠","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"WIN","turn":6,"hp":78,"actions":45,"expanded":4796,"ms":752,"cpuMs":797},{"seed":2,"result":"WIN","turn":6,"hp":20,"actions":38,"expanded":3596,"ms":529,"cpuMs":547},{"seed":3,"result":"WIN","turn":6,"hp":20,"actions":44,"expanded":4832,"ms":684,"cpuMs":687}]},
+{"stage":"4-4","name":"复燃","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"LOSE","turn":6,"hp":-75,"actions":41,"expanded":4308,"ms":601,"cpuMs":656},{"seed":2,"result":"WIN","turn":7,"hp":1,"actions":45,"expanded":4636,"ms":665,"cpuMs":671},{"seed":3,"result":"LOSE","turn":6,"hp":-23,"actions":47,"expanded":5912,"ms":882,"cpuMs":922}]},
+{"stage":"4-5","name":"余暇","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"LOSE","turn":5,"hp":-8,"actions":43,"expanded":4625,"ms":666,"cpuMs":657},{"seed":2,"result":"LOSE","turn":4,"hp":-18,"actions":33,"expanded":3742,"ms":581,"cpuMs":593},{"seed":3,"result":"LOSE","turn":4,"hp":-3,"actions":36,"expanded":4108,"ms":576,"cpuMs":563}]},
+{"stage":"5-1","name":"强制入局","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"LOSE","turn":10,"hp":-1,"actions":64,"expanded":6639,"ms":832,"cpuMs":859},{"seed":2,"result":"WIN","turn":8,"hp":62,"actions":54,"expanded":5394,"ms":684,"cpuMs":703},{"seed":3,"result":"WIN","turn":10,"hp":2,"actions":59,"expanded":6815,"ms":829,"cpuMs":844}]},
+{"stage":"5-2","name":"跟注","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"LOSE","turn":7,"hp":-1,"actions":44,"expanded":3714,"ms":425,"cpuMs":469},{"seed":2,"result":"LOSE","turn":8,"hp":-10,"actions":51,"expanded":5308,"ms":642,"cpuMs":672},{"seed":3,"result":"LOSE","turn":9,"hp":-31,"actions":56,"expanded":6093,"ms":746,"cpuMs":828}]},
+{"stage":"5-3","name":"泡沫阶段","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"LOSE","turn":8,"hp":110,"chips":[0,12],"actions":48,"expanded":377,"ms":26,"cpuMs":47},{"seed":2,"result":"LOSE","turn":14,"hp":110,"chips":[0,12],"actions":86,"expanded":1179,"ms":46,"cpuMs":63},{"seed":3,"result":"LOSE","turn":14,"hp":110,"chips":[0,12],"actions":94,"expanded":1206,"ms":42,"cpuMs":62}]},
+{"stage":"5-4","name":"决赛桌","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"LOSE","turn":4,"hp":110,"chips":[0,12],"actions":20,"expanded":177,"ms":12,"cpuMs":0},{"seed":2,"result":"LOSE","turn":8,"hp":110,"chips":[0,12],"actions":47,"expanded":526,"ms":19,"cpuMs":31},{"seed":3,"result":"LOSE","turn":5,"hp":110,"chips":[0,12],"actions":17,"expanded":167,"ms":11,"cpuMs":0}]},
+{"stage":"5-5","name":"单挑","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"LOSE","turn":6,"hp":110,"chips":[0,12],"actions":34,"expanded":321,"ms":17,"cpuMs":47},{"seed":2,"result":"LOSE","turn":4,"hp":110,"chips":[0,12],"actions":20,"expanded":202,"ms":8,"cpuMs":0},{"seed":3,"result":"LOSE","turn":4,"hp":110,"chips":[0,12],"actions":21,"expanded":186,"ms":7,"cpuMs":15}]},
+{"stage":"6-1","name":"10点的早餐","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"WIN","turn":4,"hp":1,"actions":37,"expanded":4620,"ms":431,"cpuMs":438},{"seed":2,"result":"LOSE","turn":4,"hp":-12,"actions":36,"expanded":2195,"ms":168,"cpuMs":172},{"seed":3,"result":"WIN","turn":4,"hp":20,"actions":29,"expanded":2359,"ms":207,"cpuMs":234}]},
+{"stage":"6-2","name":"13点的午休","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"LOSE","turn":2,"hp":-12,"actions":20,"expanded":2036,"ms":156,"cpuMs":187},{"seed":2,"result":"LOSE","turn":5,"hp":-12,"actions":41,"expanded":3434,"ms":253,"cpuMs":250},{"seed":3,"result":"LOSE","turn":6,"hp":-19,"actions":42,"expanded":5436,"ms":506,"cpuMs":547}]},
+{"stage":"6-3","name":"15点的下午茶","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"WIN","turn":2,"hp":1,"actions":23,"expanded":2695,"ms":244,"cpuMs":250},{"seed":2,"result":"WIN","turn":3,"hp":1,"actions":30,"expanded":2546,"ms":225,"cpuMs":235},{"seed":3,"result":"WIN","turn":1,"hp":1,"actions":12,"expanded":1202,"ms":143,"cpuMs":141}]},
+{"stage":"6-4","name":"20时的洗漱","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"LOSE","turn":9,"hp":-19,"actions":68,"expanded":7087,"ms":576,"cpuMs":578},{"seed":2,"result":"LOSE","turn":8,"hp":-5,"actions":60,"expanded":6250,"ms":513,"cpuMs":515},{"seed":3,"result":"LOSE","turn":10,"hp":0,"actions":76,"expanded":8191,"ms":666,"cpuMs":657}]},
+{"stage":"6-5","name":"逆时针方向","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"LOSE","turn":2,"hp":-27,"actions":31,"expanded":4986,"ms":560,"cpuMs":578},{"seed":2,"result":"LOSE","turn":2,"hp":-34,"actions":27,"expanded":2994,"ms":359,"cpuMs":360},{"seed":3,"result":"LOSE","turn":2,"hp":-27,"actions":37,"expanded":5788,"ms":664,"cpuMs":671}]},
+{"stage":"7-1","name":"开运茶狐","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"WIN","turn":4,"hp":1,"actions":45,"expanded":8808,"ms":1031,"cpuMs":1094},{"seed":2,"result":"WIN","turn":4,"hp":1,"actions":44,"expanded":9103,"ms":1096,"cpuMs":1203},{"seed":3,"result":"WIN","turn":4,"hp":1,"actions":45,"expanded":8601,"ms":968,"cpuMs":984}]},
+{"stage":"7-2","name":"适时净化","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"WIN","turn":10,"hp":1,"actions":114,"expanded":25628,"ms":3088,"cpuMs":3203},{"seed":2,"result":"WIN","turn":8,"hp":1,"actions":106,"expanded":24580,"ms":2928,"cpuMs":2922},{"seed":3,"result":"LOSE","turn":2,"hp":-13,"actions":16,"expanded":2852,"ms":424,"cpuMs":422}]},
+{"stage":"7-3","name":"一石二鸟","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"LOSE","turn":6,"hp":-5,"actions":70,"expanded":16558,"ms":2111,"cpuMs":2109},{"seed":2,"result":"WIN","turn":11,"hp":1,"actions":128,"expanded":29992,"ms":3872,"cpuMs":3891},{"seed":3,"result":"WIN","turn":14,"hp":1,"actions":152,"expanded":28793,"ms":3231,"cpuMs":3312}]},
+{"stage":"7-4","name":"身体不适","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"WIN","turn":7,"hp":1,"actions":76,"expanded":14811,"ms":1898,"cpuMs":1922},{"seed":2,"result":"WIN","turn":7,"hp":1,"actions":75,"expanded":14116,"ms":1603,"cpuMs":1609},{"seed":3,"result":"LOSE","turn":5,"hp":-14,"actions":48,"expanded":10724,"ms":1482,"cpuMs":1485}]},
+{"stage":"7-5","name":"日新月异","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"LOSE","turn":21,"hp":-1,"actions":263,"expanded":24811,"ms":1948,"cpuMs":1969},{"seed":2,"result":"LOSE","turn":7,"hp":-1,"actions":90,"expanded":8110,"ms":756,"cpuMs":750},{"seed":3,"result":"LOSE","turn":4,"hp":-1,"actions":49,"expanded":3954,"ms":305,"cpuMs":312}]},
+{"stage":"8-1","name":"芙蕾雅","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"WIN","turn":3,"hp":110,"actions":42,"expanded":800,"ms":76,"cpuMs":78},{"seed":2,"result":"WIN","turn":4,"hp":110,"actions":45,"expanded":3350,"ms":313,"cpuMs":328},{"seed":3,"result":"WIN","turn":4,"hp":110,"actions":44,"expanded":1261,"ms":102,"cpuMs":94}]},
+{"stage":"8-2","name":"炽焰","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"WIN","turn":3,"hp":107,"actions":40,"expanded":3251,"ms":294,"cpuMs":297},{"seed":2,"result":"WIN","turn":4,"hp":110,"actions":38,"expanded":2931,"ms":271,"cpuMs":281},{"seed":3,"result":"WIN","turn":3,"hp":110,"actions":35,"expanded":2661,"ms":236,"cpuMs":235}]},
+{"stage":"8-3","name":"燃尽","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"WIN","turn":4,"hp":110,"actions":71,"expanded":4012,"ms":344,"cpuMs":343},{"seed":2,"result":"WIN","turn":4,"hp":110,"actions":71,"expanded":3625,"ms":324,"cpuMs":344},{"seed":3,"result":"WIN","turn":7,"hp":7,"actions":86,"expanded":6327,"ms":605,"cpuMs":641}]},
+{"stage":"8-4","name":"日珥","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"WIN","turn":3,"hp":110,"actions":38,"expanded":2448,"ms":232,"cpuMs":234},{"seed":2,"result":"WIN","turn":3,"hp":110,"actions":41,"expanded":3563,"ms":416,"cpuMs":406},{"seed":3,"result":"WIN","turn":2,"hp":110,"actions":23,"expanded":1157,"ms":98,"cpuMs":110}]},
+{"stage":"8-5","name":"超新星","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":[1,1],"games":[{"seed":1,"result":"WIN","turn":6,"hp":98,"actions":118,"expanded":7507,"ms":696,"cpuMs":687},{"seed":2,"result":"WIN","turn":7,"hp":110,"actions":125,"expanded":6412,"ms":597,"cpuMs":610},{"seed":3,"result":"WIN","turn":7,"hp":34,"actions":122,"expanded":10813,"ms":1110,"cpuMs":1109}]},
+{"stage":"店主娘-1","name":"积木","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"WIN","turn":5,"hp":105,"actions":56,"expanded":6655,"ms":750,"cpuMs":812},{"seed":2,"result":"WIN","turn":6,"hp":90,"actions":60,"expanded":7846,"ms":843,"cpuMs":907},{"seed":3,"result":"WIN","turn":6,"hp":105,"actions":62,"expanded":8021,"ms":863,"cpuMs":859}]},
+{"stage":"店主娘-2","name":"滑翔","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"WIN","turn":3,"hp":110,"actions":32,"expanded":2107,"ms":245,"cpuMs":281},{"seed":2,"result":"WIN","turn":3,"hp":105,"actions":39,"expanded":2866,"ms":265,"cpuMs":282},{"seed":3,"result":"WIN","turn":3,"hp":105,"actions":34,"expanded":3367,"ms":363,"cpuMs":359}]},
+{"stage":"店主娘-3","name":"沉默","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"WIN","turn":3,"hp":110,"actions":28,"expanded":3337,"ms":320,"cpuMs":328},{"seed":2,"result":"LOSE","turn":9,"hp":-20,"actions":81,"expanded":9054,"ms":996,"cpuMs":1000},{"seed":3,"result":"WIN","turn":4,"hp":100,"actions":38,"expanded":3469,"ms":376,"cpuMs":375}]},
+{"stage":"店主娘-4","name":"脉冲","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"WIN","turn":6,"hp":75,"actions":63,"expanded":7570,"ms":917,"cpuMs":906},{"seed":2,"result":"WIN","turn":3,"hp":110,"actions":51,"expanded":4827,"ms":998,"cpuMs":984},{"seed":3,"result":"WIN","turn":6,"hp":105,"actions":72,"expanded":6770,"ms":848,"cpuMs":844}]},
+{"stage":"店主娘-5","name":"十五项全能挑战","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"LOSE","turn":9,"hp":-15,"actions":78,"expanded":8254,"ms":864,"cpuMs":860},{"seed":2,"result":"LOSE","turn":14,"hp":-10,"actions":144,"expanded":17655,"ms":1775,"cpuMs":1781},{"seed":3,"result":"EXPANSION_LIMIT","turn":19,"hp":60,"actions":247,"expanded":30000,"ms":3157,"cpuMs":3156}]},
+{"stage":"普莉卡-1","name":"炼金比率","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"WIN","turn":5,"hp":110,"actions":56,"expanded":3850,"ms":389,"cpuMs":422},{"seed":2,"result":"WIN","turn":4,"hp":110,"actions":51,"expanded":4016,"ms":390,"cpuMs":422},{"seed":3,"result":"WIN","turn":4,"hp":110,"actions":48,"expanded":2924,"ms":285,"cpuMs":281}]},
+{"stage":"普莉卡-2","name":"磁力阶段","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"WIN","turn":7,"hp":105,"actions":71,"expanded":4280,"ms":398,"cpuMs":422},{"seed":2,"result":"WIN","turn":6,"hp":110,"actions":74,"expanded":6001,"ms":577,"cpuMs":594},{"seed":3,"result":"WIN","turn":6,"hp":110,"actions":70,"expanded":7536,"ms":910,"cpuMs":937}]},
+{"stage":"普莉卡-3","name":"铝炼阶段","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"WIN","turn":4,"hp":110,"actions":44,"expanded":2983,"ms":300,"cpuMs":313},{"seed":2,"result":"WIN","turn":6,"hp":95,"actions":59,"expanded":4049,"ms":481,"cpuMs":469},{"seed":3,"result":"WIN","turn":4,"hp":110,"actions":43,"expanded":2130,"ms":235,"cpuMs":234}]},
+{"stage":"普莉卡-4","name":"金耀阶段","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"WIN","turn":18,"hp":50,"actions":200,"expanded":20115,"ms":2303,"cpuMs":2313},{"seed":2,"result":"WIN","turn":7,"hp":110,"actions":85,"expanded":6767,"ms":698,"cpuMs":703},{"seed":3,"result":"WIN","turn":12,"hp":95,"actions":138,"expanded":8612,"ms":974,"cpuMs":1015}]},
+{"stage":"普莉卡-5","name":"铂金阶段","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":null,"games":[{"seed":1,"result":"EXPANSION_LIMIT","turn":25,"hp":40,"actions":262,"expanded":30000,"ms":2959,"cpuMs":2953},{"seed":2,"result":"EXPANSION_LIMIT","turn":27,"hp":110,"actions":297,"expanded":30000,"ms":2977,"cpuMs":2969},{"seed":3,"result":"EXPANSION_LIMIT","turn":22,"hp":40,"actions":266,"expanded":30000,"ms":3127,"cpuMs":3109}]},
+{"stage":"9-1","name":"进退抉择","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":[1,0],"games":[{"seed":1,"result":"WIN","turn":5,"hp":85,"actions":40,"expanded":4346,"ms":499,"cpuMs":500},{"seed":2,"result":"WIN","turn":5,"hp":95,"actions":42,"expanded":4029,"ms":499,"cpuMs":516},{"seed":3,"result":"WIN","turn":6,"hp":80,"actions":45,"expanded":5971,"ms":766,"cpuMs":766}]},
+{"stage":"9-2","name":"甜蜜受虐","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":[1,1],"games":[{"seed":1,"result":"WIN","turn":7,"hp":55,"actions":54,"expanded":7351,"ms":889,"cpuMs":937},{"seed":2,"result":"LOSE","turn":4,"hp":0,"actions":25,"expanded":2274,"ms":197,"cpuMs":188},{"seed":3,"result":"WIN","turn":7,"hp":80,"actions":57,"expanded":7049,"ms":750,"cpuMs":750}]},
+{"stage":"9-3","name":"优柔寡断","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":[1,2],"games":[{"seed":1,"result":"LOSE","turn":10,"hp":-10,"actions":88,"expanded":3040,"ms":216,"cpuMs":265},{"seed":2,"result":"LOSE","turn":5,"hp":-10,"actions":36,"expanded":2115,"ms":163,"cpuMs":172},{"seed":3,"result":"LOSE","turn":9,"hp":-5,"actions":88,"expanded":4061,"ms":272,"cpuMs":297}]},
+{"stage":"9-4","name":"情绪失控","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":[1,0],"games":[{"seed":1,"result":"WIN","turn":3,"hp":110,"actions":24,"expanded":896,"ms":72,"cpuMs":78},{"seed":2,"result":"WIN","turn":6,"hp":55,"actions":71,"expanded":2678,"ms":213,"cpuMs":219},{"seed":3,"result":"WIN","turn":5,"hp":60,"actions":43,"expanded":4774,"ms":509,"cpuMs":531}]},
+{"stage":"9-5","name":"支配博弈","equipment":["交易","单色调","种子","延迟"],"budget":30000,"history":[0,32],"games":[{"seed":1,"result":"LOSE","turn":9,"hp":-5,"actions":82,"expanded":10424,"ms":1096,"cpuMs":1125},{"seed":2,"result":"LOSE","turn":9,"hp":-45,"actions":80,"expanded":11714,"ms":1156,"cpuMs":1156},{"seed":3,"result":"LOSE","turn":10,"hp":-90,"actions":92,"expanded":13471,"ms":1358,"cpuMs":1360}]}
+]</script>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const records = JSON.parse(byId('records').textContent);
+const list = byId('list'), detail = byId('detail'), search = byId('query'), filter = byId('filter');
+const number = n => n.toLocaleString('zh-CN');
+const escapeText = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const label = row => row.stage === row.name ? escapeText(row.name) : `<span>${escapeText(row.stage)}</span>${escapeText(row.name)}`;
+const games = records.flatMap(row => row.games);
+const metric = (value, text) => `<div><strong>${value}</strong>${text}</div>`;
+const initial = '4-4';
+const wins = row => row.games.filter(g => g.result === 'WIN').length;
+const won = games.filter(g => g.result === 'WIN').length;
+const lost = games.filter(g => g.result === 'LOSE').length;
+const summary = row => `${wins(row)} / ${row.games.length} 胜`;
+const keywords = row => `${row.stage} ${row.name}`;
+const filters = {
+  perfect: ['三局全胜', row => wins(row) === row.games.length],
+  mixed: ['部分获胜', row => wins(row) > 0 && wins(row) < row.games.length],
+  none: ['尚无胜局', row => wins(row) === 0],
+  limit: ['有扩展超限', row => row.games.some(g => g.result === 'EXPANSION_LIMIT')],
+  live: ['另有旧版实机', row => row.history !== null]
+};
+byId('caption').textContent = `${games.length} 局 · ${won} 胜 · ${lost} 负 · ${games.length - won - lost} 局未判定`;
+byId('totals').innerHTML = metric((100 * won / games.length).toFixed(2) + '%', '离线胜率') +
+  metric(`${records.filter(wins).length}/${records.length}`, '至少赢过一局') + metric(records.filter(filters.perfect[1]).length, '三局全胜的关卡');
+
+function details(row) {
+  const history = row.history ? `<p class="note">旧版实机另计：${row.history[0]} 胜、${row.history[1]} 负。未计入上方的离线结果。</p>` : '';
+  return `<p class="note">${row.equipment.map(escapeText).join('、')}　<span style="display:inline-block">每局最多扩展 ${number(row.budget)} 次</span></p>` + row.games.map(g => {
+    const state = g.result === 'WIN' ? '胜' : g.result === 'LOSE' ? '负' : '超限 · 未判定';
+    const health = g.chips ? `筹码 ${g.chips.join(' : ')}` : `生命 ${g.hp}`;
+    return `<section class="game"><h3>种子 ${g.seed}<span class="outcome ${g.result.toLowerCase()}">${state}</span>
+      <small>第 ${g.turn} 回合　${health}</small></h3>
+      <p class="metrics"><span><b>${g.actions}</b> 步</span><span>扩展 <b>${number(g.expanded)}</b> 次</span>
+        <span>用时 <b>${number(g.ms)}</b> ms</span><span>CPU <b>${number(g.cpuMs)}</b> ms</span></p></section>`;
+  }).join('') + history;
+}
+
+let active = initial;
+for (const [key, [text]] of Object.entries(filters)) filter.add(new Option(text, key));
+
+function show(row, button) {
+  active = row.stage;
+  list.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
+  button.setAttribute('aria-pressed', 'true');
+  detail.innerHTML = `<div class="top"><h2>${label(row)}</h2><span class="tag">${summary(row)}</span></div>${details(row)}`;
+}
+
+function refresh() {
+  const term = search.value.trim().toLowerCase();
+  const match = filters[filter.value]?.[1] ?? (() => true);
+  const exact = records.find(r => r.stage.toLowerCase() === term || r.name.toLowerCase() === term);
+  const visible = records.filter(row => match(row) && (exact ? row === exact : keywords(row).toLowerCase().includes(term)));
+  const selected = visible.find(r => r.stage === active) ?? visible[0];
+  list.replaceChildren();
+  byId('count').textContent = `${visible.length} / ${records.length} 关`;
+  byId('empty').hidden = !!selected;
+  byId('board').hidden = !selected;
+  if (!selected) { detail.replaceChildren(); return; }
+  let current;
+  for (const row of visible) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.setAttribute('aria-pressed', 'false');
+    button.innerHTML = `<span class="code">${escapeText(row.stage)}</span><span>${row.stage === row.name ? '' : escapeText(row.name)}</span><small>${summary(row)}</small>`;
+    button.addEventListener('click', () => show(row, button));
+    list.append(button);
+    if (row === selected) current = button;
+  }
+  show(selected, current);
+  list.scrollTop += current.getBoundingClientRect().top - list.getBoundingClientRect().top - (list.clientHeight - current.offsetHeight) / 2;
+}
+
+search.addEventListener('input', refresh);
+filter.addEventListener('change', refresh);
+byId('reset').addEventListener('click', () => {
+  search.value = '';
+  filter.value = 'all';
+  active = initial;
+  refresh();
+  search.focus();
+});
+refresh();
+</script>
+</body>
+</html>
