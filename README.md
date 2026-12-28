@@ -4,9 +4,20 @@
 
 [52 关逐关结果](docs/STAGES.md) · [测试条件与历史实机](docs/RESULTS.md) · [实机助手](docs/LIVE.md) · [二代 Queens X](https://github.com/huatera/queens-x-solver) · [MIT](LICENSE)
 
-## 先跑一局
+## 先查战绩
 
-使用 Node.js 22.4 或更高版本，无需安装 npm 依赖。所有命令在仓库根目录运行。只想复算已发布的统计，执行 `npm run results` 即可，无需游戏文件。
+使用 Node.js 22.4 或更高版本，无需安装 npm 依赖。所有命令在仓库根目录运行。以下命令只读取公开数据，无需游戏文件。
+
+```powershell
+node results/stage.js --list
+node results/stage.js 4-1
+node results/stage.js 支配博弈
+npm run results
+```
+
+按编号或中文名查询，可查看三局离线测试的装备、种子、胜负、扩展数和耗时。有旧版实机记录的关卡会另列实机胜负。最后一条命令复算全表。
+
+## 先跑一局
 
 试打需要自己的 Windows 版游戏。把 PowerShell 示例中的路径改为一代安装目录下的 `resources\app` 文件夹。
 
